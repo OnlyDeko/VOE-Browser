@@ -3,6 +3,9 @@
 set -eu
 cd "$(dirname "$0")"
 export CARGO_TARGET_DIR="$PWD/target/mac"   # Windows-Build in target/release bleibt unberuehrt
+# Lokale Pfade (Benutzername!) nicht in die Binary schreiben.
+SEP=$(printf '\037')
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/home${SEP}--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo${SEP}--remap-path-prefix=$PWD=/src"
 cargo build --release
 
 OUT=dist-mac
