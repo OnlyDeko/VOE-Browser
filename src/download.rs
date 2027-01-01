@@ -410,7 +410,22 @@ static RE_YT_SPEED: Lazy<Regex> = Lazy::new(|| Regex::new(r"at\s+([0-9.]+\s*[KMG
 static RE_YT_ETA: Lazy<Regex> = Lazy::new(|| Regex::new(r"ETA\s+([0-9:]+)").unwrap());
 
 /// yt-dlp finden: neben der eigenen .exe oder im PATH.
+fn ffmpeg_bin() -> String {
+    let p = crate::tools::ffmpeg_path();
+    if p.exists() { p.to_string_lossy().to_string() } else { "ffmpeg".into() }
+}
+fn ffprobe_bin() -> String {
+    let p = crate::tools::ffprobe_path();
+    if p.exists() { p.to_string_lossy().to_string() } else { "ffprobe".into() }
+}
+
 fn find_ytdlp() -> Option<String> {
+    // eigener Ordner (%LOCALAPPDATA%\VOE-Browser\bin)
+    let own = crate::tools::ytdlp_path();
+    if own.exists() {
+        return Some(own.to_string_lossy().to_string());
+    }
+    // neben der .exe
     if let Ok(mut p) = std::env::current_exe() {
         p.pop();
         let c = p.join("yt-dlp.exe");
@@ -442,10 +457,16 @@ pub fn update_ytdlp() {
 /// Download ueber yt-dlp (viele Hoster). Gibt den Zielpfad zurueck.
 fn download_with_ytdlp(yt: &str, url: &str, out_dir: &str, shared: &Shared, id: u64, stop: &Arc<AtomicBool>) -> Result<String, String> {
     let template = format!("{}/%(title)s.%(ext)s", out_dir.trim_end_matches(['/', '\\']));
+    let mut args: Vec<String> = vec![
+        "--no-playlist".into(), "--newline".into(), "--no-color".into(), "--no-part".into(),
+    ];
+    if crate::tools::ffmpeg_path().exists() {
+        args.push("--ffmpeg-location".into());
+        args.push(crate::tools::bin_dir().to_string_lossy().to_string());
+    }
+    args.push("-o".into()); args.push(template.clone()); args.push(url.to_string());
     let mut cmd = Command::new(yt);
-    cmd.args(["--no-playlist", "--newline", "--no-color", "--no-part", "-o", &template, url])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
+    cmd.args(&args).stdout(Stdio::piped()).stderr(Stdio::null());
     no_window(&mut cmd);
     let mut child = cmd.spawn().map_err(|e| format!("yt-dlp-Start: {e}"))?;
     let out = child.stdout.take().ok_or("yt-dlp ohne Ausgabe")?;
@@ -552,7 +573,7 @@ fn download_mp4(cl: &Client, link: &str, target: &str, headers: &HeaderMap,
 
 /// Laenge des Streams in Sekunden via ffprobe (0.0, wenn unbekannt).
 fn probe_duration(link: &str) -> f64 {
-    let mut cmd = Command::new("ffprobe");
+    let mut cmd = Command::new(ffprobe_bin());
     cmd.args(["-v", "quiet", "-headers", "Referer: https://voe.sx/\r\n", "-i", link,
               "-show_entries", "format=duration", "-of", "default=nk=1:nw=1"])
         .stderr(Stdio::null());
@@ -565,7 +586,7 @@ fn probe_duration(link: &str) -> f64 {
 
 /// HLS per ffmpeg (muss im PATH liegen) mit Fortschritt ueber -progress.
 fn download_hls(link: &str, target: &str, shared: &Shared, id: u64, stop: &Arc<AtomicBool>) -> Result<(), String> {
-    let mut probe = Command::new("ffmpeg");
+    let mut probe = Command::new(ffmpeg_bin());
     probe.arg("-version").stdout(Stdio::null()).stderr(Stdio::null());
     no_window(&mut probe);
     if probe.status().is_err() {
@@ -574,7 +595,7 @@ fn download_hls(link: &str, target: &str, shared: &Shared, id: u64, stop: &Arc<A
 
     let duration = probe_duration(link);
 
-    let mut cmd = Command::new("ffmpeg");
+    let mut cmd = Command::new(ffmpeg_bin());
     cmd.args(["-y", "-headers", "Referer: https://voe.sx/\r\n", "-i", link,
               "-c", "copy", "-bsf:a", "aac_adtstoasc", "-progress", "pipe:1", "-nostats", target])
         .stdout(Stdio::piped())
