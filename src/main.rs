@@ -7,6 +7,7 @@ mod decode;
 mod extract;
 mod download;
 mod update;
+mod tools;
 #[cfg(windows)]
 mod hotkey;
 #[cfg(target_os = "macos")]
@@ -346,6 +347,7 @@ fn main() -> wry::Result<()> {
     mac::start_hotkey(manager.clone(), proxy.clone(), hotkey_mods(&config), &config.hotkey_key);
     update::check(proxy.clone());
     download::update_ytdlp();   // yt-dlp im Hintergrund aktuell halten
+    tools::ensure_tools();      // yt-dlp + ffmpeg bei Bedarf selbst nachladen
     let mut pending_update = String::new();
     let mut tabs: Vec<Tab> = vec![Tab { id: 1, url: BLANK.into(), title: "Neuer Tab".into(), detected: vec![] }];
     let mut active: u64 = 1;
