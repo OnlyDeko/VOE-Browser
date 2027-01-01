@@ -4,6 +4,8 @@ Ein kleiner eigener Browser mit eingebautem Video-Downloader, geschrieben in Rus
 
 **[⬇ Download für macOS (Apple Silicon)](https://github.com/OnlyDeko/VOE-Browser/releases/latest)** · braucht zusätzlich `brew install yt-dlp ffmpeg`
 
+**[⬇ Download für Windows](https://github.com/OnlyDeko/VOE-Browser/releases/latest/download/voe-browser.exe)** · braucht WebView2, dazu yt-dlp und ffmpeg im PATH
+
 ![Browseransicht](docs/browser.jpg)
 
 *Im Bild: ein Wikipedia-Artikel (CC BY-SA 4.0).*
@@ -40,7 +42,11 @@ Die DMG liegt danach in `dist-mac/`. Gebaut und gestartet wurde sie auf Apple Si
 
 ## Windows
 
-Der Code enthält auch den Windows-Teil (WebView2, globales Kürzel Strg+Alt+V). Nach der Mac-Anpassung wurde er noch nicht wieder unter Windows gebaut.
+Mit globalem Kürzel Strg+Alt+V. Die `.exe` baut GitHub Actions (Workflow `Windows-Build`). Sie wurde bisher nur gebaut, nicht auf einem Windows-Rechner getestet.
+
+```bash
+cargo build --release
+```
 
 ## Herkunft und Lizenz
 
