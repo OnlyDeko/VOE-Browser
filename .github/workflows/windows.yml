@@ -1,0 +1,13 @@
+name: Windows-Build
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --locked
+      - run: gh release upload v0.1.0 target/release/voe-browser.exe --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
