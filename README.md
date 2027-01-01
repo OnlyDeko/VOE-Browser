@@ -2,6 +2,8 @@
 
 Ein kleiner eigener Browser mit eingebautem Video-Downloader, geschrieben in Rust mit [wry](https://github.com/tauri-apps/wry) und [tao](https://github.com/tauri-apps/tao). Surfen, Player wird erkannt, ein Klick auf **Download**, fertig.
 
+**[⬇ Download für macOS (Apple Silicon)](https://github.com/OnlyDeko/VOE-Browser/releases/latest)** · braucht zusätzlich `brew install yt-dlp ffmpeg`
+
 ![Browseransicht](docs/browser.jpg)
 
 *Im Bild: ein Wikipedia-Artikel (CC BY-SA 4.0).*
