@@ -31,13 +31,22 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleExecutable</key><string>voe-browser</string>
   <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
-  <key>CFBundleVersion</key><string>0.1.0</string>
+  <key>CFBundleShortVersionString</key><string>0.1.1</string>
+  <key>CFBundleVersion</key><string>0.1.1</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppleEventsUsageDescription</key><string>Liest beim Tastenkürzel die Adresse des aktiven Browser-Tabs.</string>
   <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
 </dict></plist>
 PLIST
+
+# yt-dlp (offizielle Datei von https://github.com/yt-dlp/yt-dlp/releases) nach vendor/ legen.
+[ -f vendor/yt-dlp_macos ] || { echo "vendor/yt-dlp_macos fehlt (von den yt-dlp-Releases laden)"; exit 1; }
+cp vendor/yt-dlp_macos "$APP/Contents/Resources/yt-dlp"
+chmod 755 "$APP/Contents/Resources/yt-dlp"
+
+# ffmpeg samt Bibliotheken mit in die App (aus Homebrew).
+python3 -I bundle-ffmpeg.py "$APP"
 
 codesign --force --sign - "$APP"
 ln -s /Applications "$STAGE/Applications"

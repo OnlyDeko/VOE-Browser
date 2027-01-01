@@ -145,13 +145,16 @@
   }
   $("bside").onclick = () => showPanel($("side").classList.contains("hidden") ? "downloads" : "none");
   $("bsettings").onclick = () => showPanel($("settings").classList.contains("hidden") ? "settings" : "none");
-  function hkText(c,a,sh,k){ return [c?"Strg":null,a?"Alt":null,sh?"Umschalt":null,k].filter(Boolean).join("+"); }
+  const isMac = navigator.userAgent.includes("Mac");
+  function hkText(c,a,sh,k){ return [c?(isMac?"Control":"Strg"):null,a?(isMac?"Option":"Alt"):null,sh?"Umschalt":null,k].filter(Boolean).join("+"); }
   $("hk").onkeydown = (e) => {
     e.preventDefault();
     if (["Control","Alt","Shift","Meta"].includes(e.key)) return;
-    const k = e.key.length===1 ? e.key.toUpperCase() : e.key;
-    $("hk").value = hkText(e.ctrlKey, e.altKey, e.shiftKey, k);
-    send({cmd:"sethotkey", ctrl:e.ctrlKey, alt:e.altKey, shift:e.shiftKey, key:k});
+    // Auf dem Mac liefert Option+Taste Sonderzeichen, deshalb die Taste selbst nehmen.
+    const m = isMac && /^(?:Key|Digit)(.)$/.exec(e.code);
+    const k = m ? m[1] : (e.key.length===1 ? e.key.toUpperCase() : e.key);
+    $("hk").value = hkText(e.ctrlKey || (isMac && e.metaKey), e.altKey, e.shiftKey, k);
+    send({cmd:"sethotkey", ctrl:e.ctrlKey || (isMac && e.metaKey), alt:e.altKey, shift:e.shiftKey, key:k});
   };
   $("bstartsave").onclick = () => send({cmd:"setstartpage", url:$("starturl").value});
   $("openstart").onchange = () => send({cmd:"setopenstart", on:$("openstart").checked});
@@ -226,7 +229,7 @@
 
   window.setJobs = (jobs) => {
     const box = $("jobs");
-    if (!jobs.length) { box.innerHTML = '<div class="empty">Noch keine Downloads.<br>Link oben einfuegen, Download-Button im Browser' + (navigator.userAgent.includes("Mac") ? "." : " oder Strg+Alt+V aus jedem Browser.") + '</div>'; window.__jobs=[]; return; }
+    if (!jobs.length) { box.innerHTML = '<div class="empty">Noch keine Downloads.<br>Link oben einfuegen, Download-Button im Browser' + (navigator.userAgent.includes("Mac") ? " oder Control+Option+V aus Safari oder Chrome." : " oder Strg+Alt+V aus jedem Browser.") + '</div>'; window.__jobs=[]; return; }
     const label = (j) => ({wartet:"In Warteschlange", laeuft:"Laedt "+Math.round((j.progress||0)*100)+" %"+(j.speed?(" - "+j.speed):"")+(j.eta?(" - noch "+j.eta):""), fertig:"Fertig", fehler:"Fehler: "+(j.error||""), abgebrochen:"Abgebrochen"}[j.status]||j.status);
     box.innerHTML = "";
     jobs.forEach((j) => {
@@ -257,7 +260,6 @@
 
   if (navigator.userAgent.includes("Mac")) {
     $("autostart").parentElement.lastChild.textContent = " Beim Anmelden starten";
-    $("hk").closest(".srow").style.display = "none";   // globales Kuerzel gibt es nur unter Windows
   }
   showPanel("downloads");
 </script>

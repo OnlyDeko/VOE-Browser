@@ -1,5 +1,10 @@
 name: Windows-Build
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release-Tag, an den die .exe angehaengt wird
+        required: true
 permissions:
   contents: write
 jobs:
@@ -8,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo build --release --locked
-      - run: gh release upload v0.1.0 target/release/voe-browser.exe --clobber
+      - run: gh release upload "$env:TAG" target/release/voe-browser.exe --clobber
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
