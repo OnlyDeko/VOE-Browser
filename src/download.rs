@@ -168,6 +168,8 @@ pub struct Job {
     #[serde(skip)]
     pub path: Option<String>,
     pub url: String,
+    #[serde(skip)]
+    pub retries: u32,
 }
 
 pub struct Manager {
@@ -261,7 +263,7 @@ pub fn enqueue(shared: &Shared, url: String) -> u64 {
         m.jobs.push(Job {
             id, title: url.clone(), status: "wartet".into(), progress: 0.0,
             speed: String::new(), eta: String::new(),
-            error: String::new(), path: None, url,
+            error: String::new(), path: None, url, retries: 0,
         });
         id
     };
@@ -367,14 +369,30 @@ fn run_job(shared: Shared, id: u64, url: String, out_dir: String, stop: Arc<Atom
                 });
             }
         }
-        Err(e) => set(&shared, id, |j| {
+        Err(e) => {
             if stop.load(Ordering::Relaxed) {
-                j.status = "abgebrochen".into();
+                set(&shared, id, |j| j.status = "abgebrochen".into());
             } else {
-                j.status = "fehler".into();
-                j.error = e;
+                let attempt = {
+                    shared.lock().unwrap().jobs.iter().find(|j| j.id == id).map(|j| j.retries).unwrap_or(0)
+                };
+                // Dauerfehler (z. B. ffmpeg fehlt, keine Quelle) nicht endlos wiederholen.
+                let permanent = e.contains("nicht gefunden") || e.contains("Keine Quelle");
+                if !permanent && attempt < 3 {
+                    set(&shared, id, |j| {
+                        j.retries += 1;
+                        j.status = "wartet".into();
+                        j.progress = 0.0;
+                        j.speed = String::new();
+                        j.eta = String::new();
+                        j.error = String::new();
+                    });
+                    std::thread::sleep(std::time::Duration::from_secs(2 * (attempt as u64 + 1)));
+                } else {
+                    set(&shared, id, |j| { j.status = "fehler".into(); j.error = e; });
+                }
             }
-        }),
+        }
     }
     pump(&shared);
 }
