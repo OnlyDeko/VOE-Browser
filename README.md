@@ -2,7 +2,7 @@
 
 Ein kleiner eigener Browser mit eingebautem Video-Downloader, geschrieben in Rust mit [wry](https://github.com/tauri-apps/wry) und [tao](https://github.com/tauri-apps/tao). Surfen, Player wird erkannt, ein Klick auf **Download**, fertig.
 
-**[⬇ Download für macOS (Apple Silicon)](https://github.com/OnlyDeko/VOE-Browser/releases/latest)** · braucht zusätzlich `brew install yt-dlp ffmpeg`
+**[⬇ Download für macOS (Apple Silicon)](https://github.com/OnlyDeko/VOE-Browser/releases/latest)** · ab macOS 27, ffmpeg und yt-dlp sind schon drin
 
 **[⬇ Download für Windows](https://github.com/OnlyDeko/VOE-Browser/releases/latest/download/voe-browser.exe)** · braucht WebView2, dazu yt-dlp und ffmpeg im PATH
 
@@ -33,12 +33,16 @@ Eigene Startseite und die Wahl, ob beim Start die Download-Ansicht offen ist.
 Du brauchst die Xcode Command Line Tools und Homebrew.
 
 ```bash
-brew install rustup yt-dlp ffmpeg
+brew install rustup ffmpeg
 "$(brew --prefix rustup)/bin/rustup" default stable
+mkdir -p vendor
+curl -L -o vendor/yt-dlp_macos https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
 PATH="$(brew --prefix rustup)/bin:$PATH" ./build-mac.sh
 ```
 
-Die DMG liegt danach in `dist-mac/`. Gebaut und gestartet wurde sie auf Apple Silicon. Sie ist nicht notarisiert.
+Die DMG enthält [ffmpeg](https://ffmpeg.org) (GPL, aus Homebrew) und [yt-dlp](https://github.com/yt-dlp/yt-dlp). Sie liegt danach in `dist-mac/`. Gebaut und gestartet wurde sie auf Apple Silicon. Sie ist nicht notarisiert.
+
+Globales Kürzel auf dem Mac: **Control+Option+V** oder **Command+Option+V** (aktuelle Seite aus VOE Browser, Safari, Chrome, Edge oder Brave, sonst Link aus der Zwischenablage).
 
 ## Windows
 

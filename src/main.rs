@@ -342,6 +342,8 @@ fn main() -> wry::Result<()> {
     }
     #[cfg(target_os = "macos")]
     mac::watch_clipboard(manager.clone(), watch_flag.clone());
+    #[cfg(target_os = "macos")]
+    mac::start_hotkey(manager.clone(), proxy.clone(), hotkey_mods(&config), &config.hotkey_key);
     update::check(proxy.clone());
     download::update_ytdlp();   // yt-dlp im Hintergrund aktuell halten
     let mut pending_update = String::new();
