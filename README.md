@@ -54,7 +54,9 @@ cargo build --release
 
 ## Herkunft und Lizenz
 
-Die Quellenerkennung und Teile der Download-Logik sind eine Rust-Portierung von [p4ul17/voe-dl](https://github.com/p4ul17/voe-dl). Lizenz: [GPL-3.0](LICENSE).
+© 2027 OnlyDeko. VOE Browser ist freie Software unter der [GNU GPL Version 3](LICENSE): nutzen, ändern und weitergeben ist erlaubt, Weitergaben müssen unter derselben Lizenz mit Quellcode erfolgen. Ohne jede Gewährleistung.
+
+Die Quellenerkennung und Teile der Download-Logik sind eine Rust-Portierung von [p4ul17/voe-dl](https://github.com/p4ul17/voe-dl). Die mitgelieferten oder nachgeladenen Programme ffmpeg und yt-dlp haben ihre eigenen Lizenzen.
 
 ## Hinweis
 
