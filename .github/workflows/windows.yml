@@ -12,7 +12,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cargo build --release --locked
+      - run: cargo build --release
       - run: gh release upload "$env:TAG" target/release/voe-browser.exe --clobber
         env:
           GH_TOKEN: ${{ github.token }}

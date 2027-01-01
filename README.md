@@ -4,7 +4,7 @@ Ein kleiner eigener Browser mit eingebautem Video-Downloader, geschrieben in Rus
 
 **[⬇ Download für macOS (Apple Silicon)](https://github.com/OnlyDeko/VOE-Browser/releases/latest)** · ab macOS 27, ffmpeg und yt-dlp sind schon drin
 
-**[⬇ Download für Windows](https://github.com/OnlyDeko/VOE-Browser/releases/latest/download/voe-browser.exe)** · braucht WebView2, dazu yt-dlp und ffmpeg im PATH
+**[⬇ Download für Windows](https://github.com/OnlyDeko/VOE-Browser/releases/latest/download/voe-browser.exe)** · braucht nur WebView2 (auf Windows 10/11 vorinstalliert); yt-dlp und ffmpeg lädt der Browser beim ersten Start selbst in seinen eigenen Ordner
 
 ![Browseransicht](docs/browser.jpg)
 
