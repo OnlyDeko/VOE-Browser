@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg:#14161b; --panel:#1b1d23; --panel2:#22252c; --line:#2a2d35; --accent:#7c5cff; --green:#2ecc8f; --txt:#eee; --muted:#9aa; --bad:#ff5a6e; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:transparent; color:var(--txt); font:14px -apple-system,"Segoe UI",sans-serif; overflow:hidden; }
+  button { border:0; border-radius:6px; cursor:pointer; color:var(--txt); background:var(--panel2); padding:5px 10px; }
+  button:hover { background:#31353f; }
+  #bar { position:fixed; top:0; left:0; right:0; height:108px; background:var(--panel); display:flex; flex-direction:column; gap:4px; padding:5px 8px; z-index:10; }
+  #tabs { display:flex; gap:4px; height:30px; overflow:hidden; }
+  .tab { display:inline-flex; align-items:center; max-width:220px; border-radius:6px; background:var(--panel2); }
+  .tab.active { background:#3a3e48; }
+  .tab .nm { padding:4px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  .tab .x { padding:0 8px; color:#999; cursor:pointer; }
+  #nav { display:flex; gap:6px; align-items:center; height:36px; }
+  #url { flex:1; padding:7px 10px; background:#0f1014; color:var(--txt); border:1px solid #333; border-radius:6px; }
+  #dl { background:var(--green); color:#000; font-weight:600; }
+  #bside { background:var(--accent); color:#fff; font-weight:600; min-width:124px; }
+  #favs { display:flex; gap:6px; align-items:center; height:26px; overflow-x:auto; white-space:nowrap; }
+  #favs .chip { display:inline-flex; align-items:center; background:var(--panel2); border-radius:6px; flex:none; }
+  #favs .chip .nm { padding:3px 8px; cursor:pointer; }
+  #favs .chip .x { padding:0 6px; color:#999; cursor:pointer; }
+
+  #side { position:fixed; top:108px; left:0; right:0; bottom:0; background:var(--bg); overflow-y:auto; z-index:5; padding:20px; }
+  #side.hidden { display:none; }
+  #settings { position:fixed; top:108px; left:0; right:0; bottom:0; background:var(--bg); overflow-y:auto; z-index:5; padding:20px; }
+  #settings.hidden { display:none; }
+  .muted2 { color:#778; font-size:12px; }
+  #upd { position:fixed; left:0; right:0; bottom:0; z-index:50; background:#2e2340; border-top:1px solid var(--accent); color:#eee; padding:12px 16px; display:flex; gap:12px; align-items:center; }
+  #upd.hidden { display:none; }
+  #upd .txt { flex:1; }
+  .wrap { max-width:1000px; margin:0 auto; }
+  #side h1 { font-size:20px; letter-spacing:.5px; margin:0 0 16px; }
+  .addrow { display:flex; gap:10px; margin-bottom:16px; }
+  #add { flex:1; min-height:64px; background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; font:13px sans-serif; }
+  #addBtn { width:150px; background:var(--accent); color:#fff; font-weight:600; }
+  .jobs { margin-bottom:18px; }
+  .empty { color:#778; text-align:center; padding:40px 0; }
+  .job { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .job .t { font-weight:600; word-break:break-all; }
+  .job .s { color:var(--muted); font-size:12px; margin:5px 0; }
+  .pbar { height:6px; background:var(--panel2); border-radius:3px; overflow:hidden; margin:6px 0; }
+  .pbar > div { height:100%; background:var(--accent); width:0; }
+  .job .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .job input.ren { width:100%; margin-top:8px; padding:6px 10px; background:#0f1014; color:var(--txt); border:1px solid #333; border-radius:6px; }
+
+  .settings { border-top:1px solid var(--line); padding-top:14px; }
+  .settings h2 { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:0 0 12px; }
+  .srow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .srow .lbl { color:var(--muted); min-width:96px; }
+  .path { flex:1; min-width:200px; padding:7px 10px; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--txt); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #workers { width:64px; padding:6px 8px; background:#0f1014; color:var(--txt); border:1px solid #333; border-radius:6px; }
+  .toggle { display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none; }
+  .toggle input { width:16px; height:16px; accent-color:var(--accent); }
+</style>
+</head>
+<body>
+  <div id="bar">
+    <div id="tabs"></div>
+    <div id="nav">
+      <button id="bside">&#9776; Downloads</button>
+      <button id="bback">&#8592;</button>
+      <button id="bfwd">&#8594;</button>
+      <button id="brel">&#8635;</button>
+      <input id="url" placeholder="Adresse eingeben und Enter">
+      <button id="star" title="Favorit">&#9734;</button>
+      <button id="dl">&#11015; Download</button>
+      <button id="bnew">+ Tab</button>
+      <button id="bsettings" title="Browser-Einstellungen">&#9881;</button>
+    </div>
+    <div id="favs"></div>
+  </div>
+
+  <div id="side">
+    <div class="wrap">
+      <h1>VOE DOWNLOADER</h1>
+      <div class="addrow">
+        <textarea id="add" placeholder="Einen oder mehrere Links einfuegen (je Zeile einer)"></textarea>
+        <button id="addBtn">Hinzufuegen</button>
+      </div>
+      <div id="jobs" class="jobs"></div>
+      <div class="settings">
+        <h2>Einstellungen</h2>
+        <div class="srow">
+          <span class="lbl">Speichern in</span>
+          <span id="outdir" class="path"></span>
+          <button id="bchange">Aendern</button>
+          <button id="bopen">Ordner oeffnen</button>
+        </div>
+        <div class="srow">
+          <span class="lbl">Parallel</span>
+          <input id="workers" type="number" min="1" max="16" value="4">
+          <button id="bclear">Fertige leeren</button>
+        </div>
+        <div class="srow">
+          <label class="toggle"><input type="checkbox" id="series"> Ordner pro Serie</label>
+          <label class="toggle"><input type="checkbox" id="tidy"> Saubere Dateinamen</label>
+        </div>
+        <div class="srow">
+          <label class="toggle"><input type="checkbox" id="watch"> Zwischenablage ueberwachen</label>
+          <label class="toggle"><input type="checkbox" id="autostart"> Mit Windows starten</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings" class="hidden">
+    <div class="wrap">
+      <h1>BROWSER-EINSTELLUNGEN</h1>
+      <div class="srow">
+        <span class="lbl">Download-Taste</span>
+        <input id="hk" class="path" readonly placeholder="Hier klicken und Tasten druecken">
+        <span class="muted2">wirkt nach Neustart</span>
+      </div>
+      <div class="srow">
+        <span class="lbl">Startseite</span>
+        <input id="starturl" class="path" placeholder="leer = Favoriten-Kacheln, sonst eine Adresse">
+        <button id="bstartsave">Speichern</button>
+      </div>
+      <div class="srow">
+        <label class="toggle"><input type="checkbox" id="openstart"> Downloads-Ansicht beim Start oeffnen</label>
+      </div>
+    </div>
+  </div>
+
+  <div id="upd" class="hidden">
+    <span class="txt" id="updtext"></span>
+    <button id="bgit">Auf GitHub ansehen</button>
+    <button id="bseen">OK</button>
+  </div>
+
+<script>
+  const send = (o) => { try { window.ipc.postMessage(JSON.stringify(o)); } catch(e){} };
+  const $ = (id) => document.getElementById(id);
+  let renaming = null;
+
+  function showPanel(name) {
+    const dl = name === "downloads", st = name === "settings";
+    $("side").classList.toggle("hidden", !dl);
+    $("settings").classList.toggle("hidden", !st);
+    $("bside").innerHTML = dl ? "&#9654; Browser" : "&#9776; Downloads";
+    send({cmd:"toggleside", open: dl || st});
+  }
+  $("bside").onclick = () => showPanel($("side").classList.contains("hidden") ? "downloads" : "none");
+  $("bsettings").onclick = () => showPanel($("settings").classList.contains("hidden") ? "settings" : "none");
+  function hkText(c,a,sh,k){ return [c?"Strg":null,a?"Alt":null,sh?"Umschalt":null,k].filter(Boolean).join("+"); }
+  $("hk").onkeydown = (e) => {
+    e.preventDefault();
+    if (["Control","Alt","Shift","Meta"].includes(e.key)) return;
+    const k = e.key.length===1 ? e.key.toUpperCase() : e.key;
+    $("hk").value = hkText(e.ctrlKey, e.altKey, e.shiftKey, k);
+    send({cmd:"sethotkey", ctrl:e.ctrlKey, alt:e.altKey, shift:e.shiftKey, key:k});
+  };
+  $("bstartsave").onclick = () => send({cmd:"setstartpage", url:$("starturl").value});
+  $("openstart").onchange = () => send({cmd:"setopenstart", on:$("openstart").checked});
+  window.showUpdate = (date) => {
+    $("updtext").textContent = "voe-dl wurde aktualisiert" + (date ? (" (" + String(date).slice(0,10) + ")") : "") +
+      ". Die Download-Erkennung koennte angepasst werden muessen - gib dem Entwickler Bescheid.";
+    $("upd").classList.remove("hidden");
+  };
+  window.hideUpdate = () => $("upd").classList.add("hidden");
+  $("bseen").onclick = () => send({cmd:"markseen"});
+  $("bgit").onclick = () => { showPanel("none"); send({cmd:"go", url:"https://github.com/p4ul17/voe-dl"}); };
+  $("bback").onclick = () => send({cmd:"nav", action:"back"});
+  $("bfwd").onclick  = () => send({cmd:"nav", action:"forward"});
+  $("brel").onclick  = () => send({cmd:"nav", action:"reload"});
+  $("star").onclick  = () => send({cmd:"fav"});
+  $("dl").onclick    = () => send({cmd:"download"});
+  $("bnew").onclick  = () => send({cmd:"newtab"});
+  $("addBtn").onclick= () => { const t=$("add").value.trim(); if(t){ send({cmd:"addlinks", text:t}); $("add").value=""; } };
+  $("bclear").onclick= () => send({cmd:"clear"});
+  $("bopen").onclick = () => send({cmd:"folder"});
+  $("bchange").onclick=() => send({cmd:"setfolder"});
+  $("workers").onchange = () => { let n=parseInt($("workers").value)||1; n=Math.max(1,Math.min(16,n)); $("workers").value=n; send({cmd:"setworkers", n:n}); };
+  $("series").onchange = () => send({cmd:"setseries", on:$("series").checked});
+  $("tidy").onchange = () => send({cmd:"settidy", on:$("tidy").checked});
+  $("watch").onchange = () => send({cmd:"setwatch", on:$("watch").checked});
+  $("autostart").onchange = () => send({cmd:"setautostart", on:$("autostart").checked});
+  $("url").onkeydown = (e) => {
+    if (e.key === "Enter") { let v=$("url").value.trim(); if(v && !/^[a-z]+:/i.test(v)) v="https://"+v; if(v) send({cmd:"go", url:v}); }
+  };
+
+  window.setAddress = (u) => { if (document.activeElement !== $("url")) $("url").value = u; };
+  window.setStar = (on) => { const s=$("star"); s.innerHTML = on ? "&#9733;" : "&#9734;"; s.style.color = on ? "#ffd166" : "#eee"; };
+  window.setDetected = (n) => { $("dl").innerHTML = n>0 ? ("&#11015; Download ("+n+")") : "&#11015; Download (Seite)"; };
+
+  window.setConfig = (c) => {
+    if (c.output_dir !== undefined) $("outdir").textContent = c.output_dir;
+    if (c.workers !== undefined) $("workers").value = c.workers;
+    if (c.watch_clip !== undefined) $("watch").checked = !!c.watch_clip;
+    if (c.autostart !== undefined) $("autostart").checked = !!c.autostart;
+    if (c.series_folders !== undefined) $("series").checked = !!c.series_folders;
+    if (c.tidy !== undefined) $("tidy").checked = !!c.tidy;
+    if (c.hotkey_key !== undefined) $("hk").value = hkText(c.hotkey_ctrl, c.hotkey_alt, c.hotkey_shift, c.hotkey_key);
+    if (c.start_url !== undefined) $("starturl").value = c.start_url;
+    if (c.open_downloads_start !== undefined) $("openstart").checked = !!c.open_downloads_start;
+    if (!window.__init) { window.__init = true; showPanel(c.open_downloads_start === false ? "none" : "downloads"); }
+  };
+
+  window.setTabs = (tabs, active) => {
+    const box = $("tabs"); box.innerHTML = "";
+    tabs.forEach((t) => {
+      const d = document.createElement("div");
+      d.className = "tab" + (t.id===active ? " active" : "");
+      const nm = document.createElement("span"); nm.className="nm"; nm.textContent = (t.title||"Neuer Tab").slice(0,30);
+      nm.onclick = () => send({cmd:"switchtab", id:t.id});
+      d.appendChild(nm);
+      if (tabs.length > 1) { const x=document.createElement("span"); x.className="x"; x.textContent="\u00D7"; x.onclick=(e)=>{e.stopPropagation(); send({cmd:"closetab", id:t.id});}; d.appendChild(x); }
+      box.appendChild(d);
+    });
+  };
+
+  window.setFavs = (favs) => {
+    const box = $("favs"); box.innerHTML = "";
+    if (!favs.length) { const h=document.createElement("span"); h.style.cssText="color:#777;font-size:12px"; h.textContent="Favoriten: Stern neben der Adresse klicken"; box.appendChild(h); return; }
+    favs.forEach((f) => {
+      const c=document.createElement("span"); c.className="chip";
+      const nm=document.createElement("span"); nm.className="nm"; nm.textContent=(f.title||f.url).slice(0,30); nm.title=f.url;
+      nm.onclick=()=>send({cmd:"go", url:f.url});
+      const x=document.createElement("span"); x.className="x"; x.textContent="\u00D7"; x.onclick=()=>send({cmd:"unfav", url:f.url});
+      c.appendChild(nm); c.appendChild(x); box.appendChild(c);
+    });
+  };
+
+  window.setJobs = (jobs) => {
+    const box = $("jobs");
+    if (!jobs.length) { box.innerHTML = '<div class="empty">Noch keine Downloads.<br>Link oben einfuegen, Download-Button im Browser' + (navigator.userAgent.includes("Mac") ? "." : " oder Strg+Alt+V aus jedem Browser.") + '</div>'; window.__jobs=[]; return; }
+    const label = (j) => ({wartet:"In Warteschlange", laeuft:"Laedt "+Math.round((j.progress||0)*100)+" %"+(j.speed?(" - "+j.speed):"")+(j.eta?(" - noch "+j.eta):""), fertig:"Fertig", fehler:"Fehler: "+(j.error||""), abgebrochen:"Abgebrochen"}[j.status]||j.status);
+    box.innerHTML = "";
+    jobs.forEach((j) => {
+      const row=document.createElement("div"); row.className="job";
+      const t=document.createElement("div"); t.className="t"; t.textContent=j.title||"";
+      const s=document.createElement("div"); s.className="s"; s.textContent=label(j);
+      const acts=document.createElement("div"); acts.className="acts";
+      const mk=(txt,fn)=>{const b=document.createElement("button"); b.textContent=txt; b.onclick=fn; return b;};
+      if (j.status==="wartet"||j.status==="laeuft") {
+        acts.appendChild(mk("Stopp", ()=>send({cmd:"job",op:"stop",id:j.id})));
+      } else {
+        if (j.status==="fertig") { acts.appendChild(mk("Zeigen", ()=>send({cmd:"job",op:"open",id:j.id}))); acts.appendChild(mk("Umbenennen", ()=>{renaming=j.id; window.setJobs(window.__jobs||[]);})); }
+        else { acts.appendChild(mk("Neu", ()=>send({cmd:"job",op:"retry",id:j.id}))); }
+        acts.appendChild(mk("Entfernen", ()=>send({cmd:"job",op:"remove",id:j.id})));
+      }
+      row.appendChild(t); row.appendChild(s);
+      if (j.status==="laeuft") { const pb=document.createElement("div"); pb.className="pbar"; const pf=document.createElement("div"); pf.style.width=Math.round((j.progress||0)*100)+"%"; pb.appendChild(pf); row.appendChild(pb); }
+      row.appendChild(acts);
+      if (renaming===j.id) {
+        const ri=document.createElement("input"); ri.className="ren"; ri.value=j.title||"";
+        ri.onkeydown=(e)=>{ if(e.key==="Enter"){ send({cmd:"job",op:"rename",id:j.id,name:ri.value}); renaming=null; } else if(e.key==="Escape"){ renaming=null; window.setJobs(window.__jobs||[]);} };
+        row.appendChild(ri); setTimeout(()=>{ri.focus(); ri.select();},0);
+      }
+      box.appendChild(row);
+    });
+    window.__jobs = jobs;
+  };
+
+  if (navigator.userAgent.includes("Mac")) {
+    $("autostart").parentElement.lastChild.textContent = " Beim Anmelden starten";
+    $("hk").closest(".srow").style.display = "none";   // globales Kuerzel gibt es nur unter Windows
+  }
+  showPanel("downloads");
+</script>
+</body>
+</html>
