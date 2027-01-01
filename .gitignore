@@ -1,0 +1,4 @@
+/target/
+/dist-mac/
+.DS_Store
+._*
